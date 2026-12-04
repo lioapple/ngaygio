@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nhắc ngày giỗ</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#faf6ef;--card:#fff;--tx:#2b2118;--mut:#7a6a5a;--ac:#8c2f1b;--acx:#fff;--bd:#e6dccb}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1b1612;--card:#251e18;--tx:#f1e8dc;--mut:#a89885;--ac:#e08a6e;--acx:#1b1612;--bd:#3a3027}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1b1612;--card:#251e18;--tx:#f1e8dc;--mut:#a89885;--ac:#e08a6e;--acx:#1b1612;--bd:#3a3027}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:8px 0 14px;font-family:Georgia,"Times New Roman",serif}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input[type=text],input[type=email],input[type=number]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 110px}.row>.w2{flex:2 1 200px}
+.chk{display:flex;align-items:center;gap:6px;padding:10px 0;font-size:14px;color:var(--tx);margin:0}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:10px 16px;border:1px solid var(--ac);background:var(--ac);color:var(--acx)}
+button.sec{background:transparent;color:var(--ac)}
+button.x{padding:4px 10px;font-size:13px}
+.item{border-top:1px solid var(--bd);padding:12px 0;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.item:first-child{border-top:0}
+.nm{font-weight:600}.mut{color:var(--mut);font-size:14px}
+.tag{display:inline-block;background:var(--ac);color:var(--acx);border-radius:99px;padding:1px 10px;font-size:13px;margin-top:4px}
+details summary{cursor:pointer;color:var(--ac);font-size:14px;margin-top:4px}
+details ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+details.card>summary{font-size:17px;font-weight:600;color:var(--tx);margin:0;cursor:pointer}
+details.card[open]>summary{margin-bottom:12px}
+details.sub2{border-top:1px solid var(--bd);margin-top:10px;padding-top:12px}
+details.sub2[open]>summary{margin-bottom:10px}
+.note{font-size:14px;color:var(--mut)}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Nhắc ngày giỗ</h1>
+
+<section class="card">
+<h2>Danh sách ngày giỗ</h2>
+<div id="list"></div>
+</section>
+
+<details class="card">
+<summary>Thêm người đã khuất</summary>
+<p class="note" style="margin-top:0">Nhập ngày mất theo âm lịch, trang sẽ đổi sang dương lịch cho từng năm và xuất lịch nhắc trước 1 ngày.</p>
+<div class="row">
+<div class="w2"><label for="nm">Họ tên</label><input type="text" id="nm" placeholder="Ví dụ: Ông Nguyễn Văn A"></div>
+<div><label for="tt">Xưng hô</label><input type="text" id="tt" placeholder="ba, ông nội..."></div>
+<div><label for="ld">Ngày âm</label><input type="number" id="ld" min="1" max="30" placeholder="1-30"></div>
+<div><label for="lm">Tháng âm</label><input type="number" id="lm" min="1" max="12" placeholder="1-12"></div>
+</div>
+<div class="row" style="margin-top:6px">
+<label class="chk"><input type="checkbox" id="lp"> Tháng nhuận</label>
+<button id="add" style="margin-left:auto">Thêm vào danh sách</button>
+</div>
+<div class="err" id="err"></div>
+<details class="sub2">
+<summary>Nhập nhanh từ danh sách có sẵn</summary>
+<p class="note" style="margin-top:0">Dán mỗi người một dòng, có dạng "... Ngày mất: 19/11/2014" (ngày/tháng/năm âm lịch). Trang tự lấy tên, pháp danh và ngày, bỏ qua năm. Danh sách bên dưới đã điền sẵn, bạn chỉ cần bấm nút.</p>
+<textarea id="bulk" rows="9" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px">1.   Ông Phạm Kim Sơn – pháp danh Chánh Đạo Lâm, hưởng thọ 71 tuổi. Ngày mất: 19/11/2014.
+2.   Bà Ngô Thị Cẩn – hưởng thọ 76 tuổi. Ngày mất: 16/09/1987
+3.   Bà Bùi Thị Liên – pháp danh Chơn Đức Nhàn, hưởng thọ 93 tuổi. Ngày mất: 18/08/2010
+4.   Ông Nguyễn Văn Gai – hưởng thọ 60 tuổi. Ngày mất: 17/12/1977
+5.   Ông Nguyễn Chánh Đáng – thọ 63 tuổi. Ngày mất: 30/09/1970
+6.   Bà Phạm Thị Thâu, hưởng thọ 98 tuổi. Ngày mất: 3/3/2008
+7.   Bà Huỳnh Thị Hoài, hưởng thọ 78 tuổi. Ngày mất: 10/09/1967
+8.   Ông Phạm Văn Cao, mất ngày 21/05/1922</textarea>
+<div class="row" style="margin-top:10px"><button id="imp">Nhập danh sách này</button></div>
+<div class="err" id="impmsg"></div>
+</details>
+</details>
+
+<details class="card">
+<summary>Xuất lịch nhắc</summary>
+<div class="row">
+<div><label for="yr">Số năm sắp tới</label><input type="number" id="yr" min="1" max="60" value="30"></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button id="ics">Tải file lịch nhắc (.ics)</button>
+</div>
+<p class="note" id="msg"></p>
+<p class="note"><b>Cách nhắc hoạt động:</b> mỗi ngày giỗ trở thành một sự kiện cả ngày trong Lịch của iPhone, kèm thông báo lúc 9:00 sáng hôm trước. Trang không tự gửi email.</p>
+<p class="note"><b>Trên iPhone:</b> trang chỉ lưu được file đuôi .txt. Sau khi lưu vào Tệp, nhấn giữ file → Đổi tên → đổi đuôi thành <b>.ics</b>. Rồi mở file đó và chọn "Thêm tất cả" để nhập vào Lịch.</p>
+</details>
+<p class="note">Dùng lịch âm Việt Nam (múi giờ UTC+7). Nếu năm đó không có tháng nhuận như đã chọn, ngày giỗ tính theo tháng thường; nếu tháng thiếu (29 ngày) mà ngày giỗ là 30, ngày giỗ tính vào ngày 29.</p>
+</main>
+<script>
+const TZ=7, INT=Math.floor, K=29.530588853, EP=2415021.076998695;
+function jdFromDate(dd,mm,yy){const a=INT((14-mm)/12),y=yy+4800-a,m=mm+12*a-3;
+let jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-INT(y/100)+INT(y/400)-32045;
+if(jd<2299161)jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-32083;return jd}
+function jdToDate(jd){let a,b,c;if(jd>2299160){a=jd+32044;b=INT((4*a+3)/146097);c=a-INT(b*146097/4)}else{b=0;c=jd+32082}
+const d=INT((4*c+3)/1461),e=c-INT(1461*d/4),m=INT((5*e+2)/153);
+return[e-INT((153*m+2)/5)+1,m+3-12*INT(m/10),b*100+d-4800+INT(m/10)]}
+function newMoon(k){const T=k/1236.85,T2=T*T,T3=T2*T,dr=Math.PI/180;
+let J=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;
+J+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);
+const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,
+P=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,
+F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3,s=Math.sin;
+let C=(0.1734-0.000393*T)*s(M*dr)+0.0021*s(2*dr*M)-0.4068*s(P*dr)+0.0161*s(dr*2*P)-0.0004*s(dr*3*P)
++0.0104*s(dr*2*F)-0.0051*s(dr*(M+P))-0.0074*s(dr*(M-P))+0.0004*s(dr*(2*F+M))-0.0004*s(dr*(2*F-M))
+-0.0006*s(dr*(2*F+P))+0.0010*s(dr*(2*F-P))+0.0005*s(dr*(2*P+M));
+const dt=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;
+return INT(J+C-dt+0.5+TZ/24)}
+function sunLong(jdn){const T=(jdn-2451545.5-TZ/24)/36525,T2=T*T,dr=Math.PI/180,
+M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2;
+let DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M)+(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);
+let L=(L0+DL)*dr;L-=Math.PI*2*INT(L/(Math.PI*2));return INT(L/Math.PI*6)}
+function month11(yy){const off=jdFromDate(31,12,yy)-2415021,k=INT(off/K);let nm=newMoon(k);if(sunLong(nm)>=9)nm=newMoon(k-1);return nm}
+function leapOff(a11){const k=INT((a11-EP)/K+0.5);let last,i=1,arc=sunLong(newMoon(k+i));
+do{last=arc;i++;arc=sunLong(newMoon(k+i))}while(arc!=last&&i<14);return i-1}
+function l2s(d,m,y,leap){let a11,b11;
+if(m<11){a11=month11(y-1);b11=month11(y)}else{a11=month11(y);b11=month11(y+1)}
+const k=INT(0.5+(a11-EP)/K);let off=m-11;if(off<0)off+=12;
+if(b11-a11>365){const lo=leapOff(a11);let lmo=lo-2;if(lmo<0)lmo+=12;
+if(leap&&m===lmo)off+=1;else if(off>=lo)off+=1}
+const st=newMoon(k+off),len=newMoon(k+off+1)-st,dd=Math.min(d,len);
+const jd=st+dd-1;return{jd,date:jdToDate(jd)}}
+
+const WD=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+const p2=n=>String(n).padStart(2,"0");
+const now=new Date(),curY=now.getFullYear(),todayJD=jdFromDate(now.getDate(),now.getMonth()+1,curY);
+const fmt=([d,m,y])=>{const w=WD[new Date(Date.UTC(y,m-1,d)).getUTCDay()];return w+", "+p2(d)+"/"+p2(m)+"/"+y};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let items=[],email="",editIdx=-1,delIdx=-1;
+const SEED=[
+{name:"Ông Phạm Kim Sơn (pháp danh Chánh Đạo Lâm)",d:19,m:11,leap:false},
+{name:"Bà Ngô Thị Cẩn",d:16,m:9,leap:false},
+{name:"Bà Bùi Thị Liên (pháp danh Chơn Đức Nhàn)",d:18,m:8,leap:false},
+{name:"Ông Nguyễn Văn Gai",d:17,m:12,leap:false},
+{name:"Ông Nguyễn Chánh Đáng",d:30,m:9,leap:false},
+{name:"Bà Phạm Thị Thâu",d:3,m:3,leap:false},
+{name:"Bà Huỳnh Thị Hoài",d:10,m:9,leap:false},
+{name:"Ông Phạm Văn Cao",d:21,m:5,leap:false}];
+try{const s=JSON.parse(localStorage.getItem("gio-v1")||"{}");items=Array.isArray(s.items)?s.items:SEED.map(x=>({...x}))}catch(e){items=SEED.map(x=>({...x}))}
+const save=()=>{try{localStorage.setItem("gio-v1",JSON.stringify({items}))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+function occ(it,years){const r=[];
+for(let ly=curY-1;ly<=curY+years;ly++){const o=l2s(it.d,it.m,ly,it.leap);if(o.jd>=todayJD)r.push(o)}
+return r.sort((a,b)=>a.jd-b.jd)}
+
+function render(){const box=$("list");
+if(!items.length){box.innerHTML='<p class="mut">Chưa có ai trong danh sách. Hãy mở mục "Nhập nhanh" hoặc "Thêm người đã khuất" bên dưới.</p>';return}
+const rows=items.map((it,i)=>({it,i,o:occ(it,5)}));
+rows.sort((a,b)=>(a.o[0]?a.o[0].jd:9e9)-(b.o[0]?b.o[0].jd:9e9));
+box.innerHTML=rows.map(({it,i,o})=>{const n=o[0];const left=n?n.jd-todayJD:null;
+const more=o.slice(1,5).map(x=>"<li>"+fmt(x.date)+"</li>").join("");
+const nl=editIdx===i?'<div class="nm">'+esc(it.name)+' <input type="text" id="tedit" value="'+esc(it.title||"")+'" placeholder="ba, ông nội..." style="width:150px;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px"> <button class="x" data-s="'+i+'">Lưu</button></div>':'<div class="nm">'+esc(it.name)+(it.title?' <span class="mut">('+esc(it.title)+')</span>':'')+'</div>';
+return '<div class="item"><div>'+nl+
+'<div class="mut">Âm lịch: '+it.d+'/'+it.m+(it.leap?' (nhuận)':'')+'</div>'+
+(n?'<div>Giỗ tới: <b>'+fmt(n.date)+'</b></div><span class="tag">'+(left===0?"Hôm nay":left===1?"Ngày mai":"Còn "+left+" ngày")+'</span>'+
+'<details><summary>Các năm tiếp theo</summary><ul>'+more+'</ul></details>':'')+
+'</div><div style="display:flex;gap:6px"><button class="sec x" data-e="'+i+'">Sửa</button><button class="sec x" data-i="'+i+'">'+(delIdx===i?"Bấm lại để xóa":"Xóa")+'</button></div></div>'}).join("")}
+
+$("list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.e!==undefined){editIdx=+b.dataset.e;delIdx=-1;render();const t=$("tedit");if(t)t.focus();return}
+if(b.dataset.s!==undefined){items[editIdx].title=$("tedit").value.trim();editIdx=-1;save();render();return}
+if(b.dataset.i!==undefined){const i=+b.dataset.i;if(delIdx===i){items.splice(i,1);delIdx=-1;save()}else delIdx=i;render()}});
+$("list").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="tedit"){const b=document.querySelector("button[data-s]");if(b)b.click()}});
+
+$("add").onclick=()=>{const name=$("nm").value.trim(),d=+$("ld").value,m=+$("lm").value,leap=$("lp").checked;
+const er=$("err");er.textContent="";
+if(!name){er.textContent="Vui lòng nhập họ tên.";return}
+if(!(d>=1&&d<=30)||!(m>=1&&m<=12)){er.textContent="Ngày âm từ 1 đến 30, tháng âm từ 1 đến 12.";return}
+items.push({name,d,m,leap,title:$("tt").value.trim()});save();render();
+$("nm").value="";$("tt").value="";$("ld").value="";$("lm").value="";$("lp").checked=false};
+
+function all(){const yrs=Math.max(1,Math.min(60,+$("yr").value||30));const r=[];
+items.forEach(it=>occ(it,yrs).forEach(o=>r.push({it,o})));return r.sort((a,b)=>a.o.jd-b.o.jd)}
+const desc=it=>"Ngày giỗ "+it.name+" (âm lịch "+it.d+"/"+it.m+(it.leap?" nhuận":"")+")";
+const say=t=>{$("msg").textContent=t};
+async function dl(name,data){try{let d=null;try{d=typeof claude!=="undefined"?await claude.use("downloads"):null}catch(e){}
+if(d){await d.save({filename:name,data});say("Đã lưu "+name+".");return}
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/calendar"}));a.download=name.replace(/\.txt$/,".ics");document.body.appendChild(a);a.click();a.remove();say("Đã tải "+a.download+".")}
+catch(e){say(e&&e.code==="declined"?"Bạn đã hủy việc lưu file.":"Không lưu được file.")}}
+
+$("ics").onclick=()=>{const L=all();if(!L.length){say("Danh sách đang trống.");return}
+const ymd=([d,m,y])=>y+p2(m)+p2(d);
+const o=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Nhac ngay gio//VI","CALSCALE:GREGORIAN"];
+L.forEach(({it,o:x},n)=>{const t="Giỗ "+it.name+(it.title?" ("+it.title+")":"");
+o.push("BEGIN:VEVENT","UID:gio-"+x.jd+"-"+n+"@nhac-ngay-gio","DTSTAMP:"+ymd([now.getDate(),now.getMonth()+1,curY])+"T000000Z",
+"DTSTART;VALUE=DATE:"+ymd(x.date),"DTEND;VALUE=DATE:"+ymd(jdToDate(x.jd+1)),
+"SUMMARY:"+t,"DESCRIPTION:"+desc(it),
+"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Ngày mai là "+t,"TRIGGER:-PT15H","END:VALARM");
+o.push("END:VEVENT")});
+o.push("END:VCALENDAR");dl("ngay-gio.txt",o.join("\r\n"))};
+$("imp").onclick=()=>{let n=0,skip=[];
+$("bulk").value.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line)return;
+const m=line.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*\d{4}/);
+if(!m){skip.push(line.slice(0,30));return}
+const d=+m[1],mo=+m[2];if(d<1||d>30||mo<1||mo>12){skip.push(line.slice(0,30));return}
+let name=line.replace(/^\d+\s*[.)]\s*/,"").split(/\s[–-]\s|,|\.\s|\sm\u1ea5t\s|\sh\u01b0\u1edfng\s|\sth\u1ecd\s/)[0].trim();
+const pd=line.match(/ph\u00e1p danh\s+([^,.]+)/i);if(pd)name+=" (pháp danh "+pd[1].trim()+")";
+if(!name){skip.push(line.slice(0,30));return}
+if(items.some(x=>x.name===name&&x.d===d&&x.m===mo))return;
+items.push({name,d,m:mo,leap:false});n++});
+save();render();
+$("impmsg").textContent="Đã nhập "+n+" người."+(skip.length?" Bỏ qua "+skip.length+" dòng không đọc được.":"")};
+render();
+</script>
+</body>
+</html>
