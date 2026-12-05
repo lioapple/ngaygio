@@ -41,10 +41,10 @@ details.sub2[open]>summary{margin-bottom:10px}
 </head>
 <body>
 <main>
-<h1>Nhắc ngày giỗ</h1>
+<h1 id="clk" style="font-size:22px;font-variant-numeric:tabular-nums">Nhắc ngày giỗ</h1>
 
 <section class="card">
-<h2>Danh sách ngày giỗ</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Danh sách ngày giỗ</h2><button id="editmode" class="sec x">Sửa</button></div>
 <div id="list"></div>
 </section>
 
@@ -131,7 +131,7 @@ const p2=n=>String(n).padStart(2,"0");
 const now=new Date(),curY=now.getFullYear(),todayJD=jdFromDate(now.getDate(),now.getMonth()+1,curY);
 const fmt=([d,m,y])=>{const w=WD[new Date(Date.UTC(y,m-1,d)).getUTCDay()];return w+", "+p2(d)+"/"+p2(m)+"/"+y};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let items=[],email="",editIdx=-1,delIdx=-1;
+let items=[],email="",editIdx=-1,delIdx=-1,editMode=false;
 const SEED=[
 {name:"Ông Phạm Kim Sơn (pháp danh Chánh Đạo Lâm)",d:19,m:11,leap:false},
 {name:"Bà Ngô Thị Cẩn",d:16,m:9,leap:false},
@@ -160,7 +160,7 @@ return '<div class="item"><div>'+nl+
 '<div class="mut">Âm lịch: '+it.d+'/'+it.m+(it.leap?' (nhuận)':'')+'</div>'+
 (n?'<div>Giỗ tới: <b>'+fmt(n.date)+'</b></div><span class="tag">'+(left===0?"Hôm nay":left===1?"Ngày mai":"Còn "+left+" ngày")+'</span>'+
 '<details><summary>Các năm tiếp theo</summary><ul>'+more+'</ul></details>':'')+
-'</div><div style="display:flex;gap:6px"><button class="sec x" data-e="'+i+'">Sửa</button><button class="sec x" data-i="'+i+'">'+(delIdx===i?"Bấm lại để xóa":"Xóa")+'</button></div></div>'}).join("")}
+'</div>'+(editMode?'<div style="display:flex;gap:6px"><button class="sec x" data-e="'+i+'">Sửa</button><button class="sec x" data-i="'+i+'">'+(delIdx===i?"Bấm lại để xóa":"Xóa")+'</button></div>':'')+'</div>'}).join("")}
 
 $("list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 if(b.dataset.e!==undefined){editIdx=+b.dataset.e;delIdx=-1;render();const t=$("tedit");if(t)t.focus();return}
@@ -206,6 +206,9 @@ if(items.some(x=>x.name===name&&x.d===d&&x.m===mo))return;
 items.push({name,d,m:mo,leap:false});n++});
 save();render();
 $("impmsg").textContent="Đã nhập "+n+" người."+(skip.length?" Bỏ qua "+skip.length+" dòng không đọc được.":"")};
+function tick(){const t=new Date();$("clk").textContent="Hôm nay "+p2(t.getDate())+"/"+p2(t.getMonth()+1)+"/"+t.getFullYear()+" | "+p2(t.getHours())+":"+p2(t.getMinutes())+":"+p2(t.getSeconds())}
+$("editmode").onclick=()=>{editMode=!editMode;editIdx=-1;delIdx=-1;$("editmode").textContent=editMode?"Xong":"Sửa";render()};
+tick();setInterval(tick,1000);
 render();
 </script>
 </body>
